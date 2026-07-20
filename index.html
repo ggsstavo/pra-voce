@@ -1,0 +1,1054 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1">
+<title>pra você</title>
+
+<!--
+  ===========================================================================
+  COMO EDITAR ESTE SITE
+  ===========================================================================
+  1) TEXTOS: quase todo texto fica dentro do objeto "CONFIG", lá embaixo no
+     <script>. Procure por "EDITE AQUI" — são os pontos pensados pra você
+     escrever com suas próprias palavras.
+
+  2) DATA: troque CONFIG.dataInicio pela data real em que a briga começou
+     (o site conta o tempo a partir dela, ao vivo, em dias/horas/min/seg).
+
+  3) FOTOS: crie uma pasta chamada "images" do lado deste arquivo e coloque
+     as fotos com estes nomes exatos (se não colocar, aparece um espaço
+     reservado bonitinho no lugar, o site não quebra):
+
+       images/tempo.jpg           -> foto da tela "eu sei que você está brava"
+       images/momento-1.jpg       -> foto da 1ª parte de texto
+       images/momento-2.jpg       -> foto da 2ª parte de texto
+       images/momento-3.jpg       -> foto da 3ª parte de texto
+       images/nao-responde.jpg    -> foto que aparece quando ela clica "não"
+       images/foto-1.jpg ... images/foto-6.jpg -> as 6 fotos do "photo dump"
+       images/final.jpg           -> foto da última tela
+
+  4) WHATSAPP: troque o número em CONFIG.whatsapp (hoje: 5547992685788).
+
+  Todo o resto (animações, responsividade, o jogo em si) já está pronto.
+  ===========================================================================
+-->
+
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Great+Vibes&family=Cormorant+Garamond:ital,wght@0,400;0,500;0,600;1,400;1,500&family=Jost:wght@300;400;500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+
+<style>
+:root{
+  --bg-deep:#23111a;
+  --bg-deep-2:#2d1521;
+  --panel:#3a2130;
+  --panel-soft:#44283a;
+  --gold:#d9ad76;
+  --gold-soft:#e8c9a0;
+  --rose:#e4a7a1;
+  --rose-deep:#c17b76;
+  --cream:#f7ecdf;
+  --muted:#cfa9a8;
+  --line:rgba(217,173,118,0.28);
+  --shadow-deep:0 20px 50px rgba(10,3,7,0.55);
+  --ease:cubic-bezier(.22,1,.36,1);
+}
+
+*{box-sizing:border-box;}
+html,body{height:100%;}
+body{
+  margin:0;
+  min-height:100svh;
+  background:
+    radial-gradient(ellipse at 20% -10%, rgba(216,150,140,0.16), transparent 55%),
+    radial-gradient(ellipse at 85% 110%, rgba(217,173,118,0.14), transparent 55%),
+    linear-gradient(160deg, var(--bg-deep) 0%, var(--bg-deep-2) 100%);
+  color:var(--cream);
+  font-family:'Cormorant Garamond', serif;
+  overflow-x:hidden;
+  position:relative;
+}
+
+h1,h2,h3,.script{
+  font-family:'Great Vibes', cursive;
+  font-weight:400;
+  color:var(--gold-soft);
+  line-height:1.15;
+  margin:0 0 .3em;
+}
+.ui, button, .pill, .stat-label, .eyebrow, .tag{
+  font-family:'Jost', sans-serif;
+  letter-spacing:.04em;
+}
+
+::selection{background:var(--rose-deep); color:var(--cream);}
+
+a{color:inherit;}
+
+/* ---------- ambient floating hearts ---------- */
+.ambient{
+  position:fixed; inset:0; pointer-events:none; z-index:0; overflow:hidden;
+}
+.ambient i{
+  position:absolute; bottom:-10%;
+  color:var(--gold);
+  opacity:.18;
+  animation:float-up linear infinite;
+}
+@keyframes float-up{
+  0%{ transform:translateY(0) translateX(0) rotate(0deg); opacity:0;}
+  10%{opacity:.22;}
+  90%{opacity:.16;}
+  100%{ transform:translateY(-115vh) translateX(var(--drift,20px)) rotate(25deg); opacity:0;}
+}
+
+/* ---------- progress rail ---------- */
+.progress-rail{
+  position:fixed; top:0; left:0; width:100%; height:3px; z-index:50;
+  background:rgba(255,255,255,0.06);
+}
+.progress-fill{
+  height:100%; width:0%;
+  background:linear-gradient(90deg, var(--rose-deep), var(--gold));
+  transition:width .6s var(--ease);
+}
+
+/* ---------- layout ---------- */
+#app{
+  position:relative; z-index:1;
+  min-height:100svh;
+  display:flex; align-items:center; justify-content:center;
+  padding:32px 16px 44px;
+}
+.screen{
+  display:none;
+  width:100%;
+}
+.screen.active{
+  display:flex;
+  justify-content:center;
+  animation:screen-in .7s var(--ease);
+}
+@keyframes screen-in{
+  from{opacity:0; transform:translateY(18px);}
+  to{opacity:1; transform:translateY(0);}
+}
+
+.card{
+  width:100%; max-width:560px;
+  background:linear-gradient(180deg, rgba(58,33,48,0.9), rgba(45,21,33,0.92));
+  border:1px solid var(--line);
+  border-radius:22px;
+  padding:38px 34px 32px;
+  box-shadow:var(--shadow-deep);
+  backdrop-filter:blur(6px);
+  position:relative;
+}
+.card::before{
+  content:'';
+  position:absolute; inset:8px;
+  border:1px solid rgba(247,236,223,0.08);
+  border-radius:16px;
+  pointer-events:none;
+}
+@media (max-width:520px){
+  .card{padding:28px 20px 24px; border-radius:18px;}
+}
+
+.eyebrow{
+  display:inline-flex; align-items:center; gap:8px;
+  font-size:.72rem; text-transform:uppercase; color:var(--muted);
+  margin-bottom:14px;
+}
+.eyebrow i{color:var(--gold);}
+
+h1.script{font-size:clamp(2.4rem,7vw,3.4rem);}
+h2.script{font-size:clamp(2rem,6vw,2.6rem);}
+
+p.body-text{
+  font-size:clamp(1.08rem,2.6vw,1.28rem);
+  line-height:1.65;
+  color:var(--cream);
+  font-style:italic;
+  font-weight:500;
+}
+p.body-text + p.body-text{margin-top:.9em;}
+
+/* ---------- image slot ---------- */
+.img-slot{
+  position:relative;
+  width:100%;
+  aspect-ratio:16/10;
+  border-radius:16px;
+  overflow:hidden;
+  margin-bottom:20px;
+  border:1px solid var(--line);
+  background:linear-gradient(145deg, rgba(217,173,118,0.08), rgba(228,167,161,0.06));
+}
+.img-slot img{
+  display:none;
+  width:100%; height:100%; object-fit:cover;
+}
+.img-slot--contain{
+  background:rgba(0,0,0,0.25);
+  aspect-ratio:auto;
+  max-height:420px;
+}
+.img-slot--contain img{
+  object-fit:contain;
+}
+.img-slot.has-image img{display:block;}
+.img-slot.has-image .img-slot-placeholder{display:none;}
+.img-slot-placeholder{
+  position:absolute; inset:0;
+  display:flex; flex-direction:column; align-items:center; justify-content:center;
+  gap:8px; color:var(--muted); font-family:'Jost',sans-serif; font-size:.72rem;
+  text-align:center; padding:10px;
+}
+.img-slot-placeholder i{font-size:1.5rem; color:var(--gold);}
+
+/* ---------- seal buttons (signature element) ---------- */
+.seal-btn{
+  --size:58px;
+  appearance:none; border:none; cursor:pointer;
+  display:inline-flex; align-items:center; gap:12px;
+  background:none; color:var(--cream);
+  padding:4px; font-size:.86rem; text-transform:uppercase;
+  transition:transform .25s var(--ease), opacity .3s;
+}
+.seal-btn:active{transform:scale(.96);}
+.seal-btn .seal-ring{
+  width:var(--size); height:var(--size); border-radius:50%;
+  display:flex; align-items:center; justify-content:center;
+  background:radial-gradient(circle at 32% 28%, var(--gold-soft), var(--gold) 55%, var(--rose-deep) 120%);
+  color:#2a1218; font-size:1.15rem;
+  box-shadow:0 8px 18px rgba(0,0,0,.35), inset 0 2px 3px rgba(255,255,255,.35);
+  transition:transform .3s var(--ease);
+}
+.seal-btn:hover .seal-ring{transform:rotate(-8deg) scale(1.05);}
+.seal-btn.outline .seal-ring{
+  background:transparent; color:var(--gold-soft);
+  border:1.5px solid var(--gold); box-shadow:none;
+}
+.seal-btn:disabled{opacity:.45; cursor:not-allowed;}
+.seal-btn:disabled .seal-ring{transform:none;}
+.seal-btn:disabled:hover .seal-ring{transform:none;}
+
+.row-actions{
+  display:flex; align-items:center; justify-content:flex-end; gap:14px;
+  margin-top:26px;
+}
+.row-actions.center{justify-content:center;}
+.row-actions.between{justify-content:space-between;}
+
+/* locked continue (letter screen) */
+.seal-btn.locked .seal-ring{
+  background:rgba(255,255,255,0.08); color:var(--muted); box-shadow:none;
+}
+.seal-btn.locked{color:var(--muted);}
+
+/* ---------- stat boxes (contador) ---------- */
+.stats{
+  display:grid; grid-template-columns:repeat(4,1fr); gap:10px;
+  margin:22px 0 6px;
+}
+.stat{
+  background:rgba(0,0,0,0.18);
+  border:1px solid var(--line);
+  border-radius:12px;
+  padding:12px 4px;
+  text-align:center;
+}
+.stat-num{
+  font-family:'Jost',sans-serif; font-weight:600;
+  font-size:clamp(1.3rem,4.5vw,1.7rem); color:var(--gold-soft);
+  font-variant-numeric:tabular-nums;
+}
+.stat-label{
+  font-size:.62rem; text-transform:uppercase; color:var(--muted); margin-top:4px;
+}
+.time-sub{
+  font-size:.95rem; color:var(--muted); font-family:'Jost',sans-serif; margin-top:2px;
+}
+
+/* ---------- dodge zone (sim / nao) ---------- */
+.dodge-zone{
+  position:relative;
+  height:230px;
+  margin-top:26px;
+}
+.dodge-zone .seal-btn{position:absolute;}
+.seal-btn.shrink{transform:scale(.55);}
+.seal-btn.shrink .seal-ring{--size:44px;}
+.seal-btn.vanish{opacity:0; transform:scale(.2); pointer-events:none;}
+.note-fade{
+  font-family:'Jost',sans-serif; font-size:.8rem; color:var(--muted);
+  text-align:center; margin-top:10px; opacity:0; transition:opacity .6s;
+}
+.note-fade.show{opacity:1;}
+
+@media (max-width:520px){
+  .dodge-zone{height:280px;}
+}
+
+/* ---------- modal ---------- */
+.modal-overlay{
+  position:fixed; inset:0; z-index:100;
+  background:rgba(15,6,10,0.72);
+  display:flex; align-items:center; justify-content:center;
+  padding:20px;
+  opacity:0; pointer-events:none;
+  transition:opacity .35s var(--ease);
+}
+.modal-overlay.open{opacity:1; pointer-events:auto;}
+.modal-box{
+  width:100%; max-width:420px;
+  background:linear-gradient(180deg, var(--panel-soft), var(--panel));
+  border:1px solid var(--line); border-radius:18px;
+  padding:26px 24px 22px;
+  box-shadow:var(--shadow-deep);
+  transform:translateY(14px) scale(.97);
+  transition:transform .35s var(--ease);
+}
+.modal-overlay.open .modal-box{transform:translateY(0) scale(1);}
+.modal-close{
+  appearance:none; border:none; background:none; color:var(--muted);
+  float:right; font-size:1.1rem; cursor:pointer; margin:-6px -6px 0 0;
+}
+.modal-close:hover{color:var(--cream);}
+
+/* ---------- location pills ---------- */
+.pills{display:flex; flex-wrap:wrap; gap:10px; margin-top:16px;}
+.pill{
+  appearance:none; cursor:pointer;
+  display:flex; align-items:center; gap:8px;
+  padding:10px 16px; border-radius:999px;
+  background:rgba(0,0,0,0.18); color:var(--cream);
+  border:1px solid var(--line); font-size:.82rem;
+  transition:all .25s var(--ease);
+}
+.pill i{color:var(--gold);}
+.pill.selected{
+  background:linear-gradient(135deg, var(--rose-deep), var(--gold));
+  color:#2a1218; border-color:transparent; font-weight:500;
+}
+.pill.selected i{color:#2a1218;}
+
+.date-field{
+  margin-top:20px; display:flex; align-items:center; gap:12px;
+  background:rgba(0,0,0,0.18); border:1px solid var(--line);
+  border-radius:12px; padding:12px 16px;
+  cursor:pointer;
+}
+.date-field i{color:var(--gold);}
+.date-field input[type=date]{
+  flex:1; background:none; border:none; color:var(--cream);
+  font-family:'Jost',sans-serif; font-size:1rem; outline:none;
+  color-scheme:dark;
+}
+
+/* ---------- photo dump ---------- */
+.photo-grid{
+  display:grid; grid-template-columns:repeat(3,1fr); gap:12px; margin-top:8px;
+}
+@media (max-width:480px){
+  .photo-grid{grid-template-columns:repeat(2,1fr);}
+}
+.flip-card{
+  aspect-ratio:3/4; perspective:1000px; cursor:pointer;
+}
+.flip-inner{
+  position:relative; width:100%; height:100%;
+  transform-style:preserve-3d; transition:transform .7s var(--ease);
+}
+.flip-card.flipped .flip-inner{transform:rotateY(180deg);}
+.flip-front,.flip-back{
+  position:absolute; inset:0; backface-visibility:hidden;
+  border-radius:12px; overflow:hidden; border:1px solid var(--line);
+}
+.flip-front{background:rgba(0,0,0,0.2);}
+.flip-front img{display:none; width:100%; height:100%; object-fit:cover;}
+.flip-front.has-image img{display:block;}
+.flip-front.has-image .img-slot-placeholder{display:none;}
+.flip-front .img-slot-placeholder i{font-size:1.1rem;}
+.flip-front .img-slot-placeholder span{font-size:.55rem;}
+.flip-back{
+  transform:rotateY(180deg);
+  background:linear-gradient(160deg, var(--panel-soft), var(--panel));
+  display:flex; align-items:center; justify-content:center;
+  padding:10px; text-align:center;
+}
+.flip-back p{
+  font-size:.82rem; line-height:1.4; color:var(--cream); font-style:italic; margin:0;
+}
+.flip-check{
+  position:absolute; top:6px; right:6px; width:20px; height:20px; border-radius:50%;
+  background:var(--gold); color:#2a1218; display:none; align-items:center; justify-content:center;
+  font-size:.6rem; z-index:2;
+}
+.flip-card.flipped .flip-check{display:flex;}
+.photo-progress{
+  font-family:'Jost',sans-serif; font-size:.75rem; color:var(--muted);
+  text-align:center; margin-top:14px;
+}
+
+/* ---------- envelope / letter ---------- */
+.envelope-wrap{
+  display:flex; justify-content:center; margin:12px 0 8px;
+}
+.envelope{
+  position:relative; width:220px; height:150px; cursor:pointer;
+}
+.env-back{
+  position:absolute; inset:0; border-radius:8px;
+  background:linear-gradient(160deg, var(--rose-deep), #7c3d3f);
+  border:1px solid rgba(0,0,0,0.2);
+}
+.env-letter-peek{
+  position:absolute; left:8%; right:8%; top:-6%; height:80%;
+  background:linear-gradient(180deg, #f7ecdf, #ecdcc8);
+  border-radius:4px;
+  transition:transform .9s var(--ease);
+  transform:translateY(60%);
+  box-shadow:0 6px 16px rgba(0,0,0,.25);
+}
+.envelope.open .env-letter-peek{transform:translateY(-18%);}
+.env-flap{
+  position:absolute; top:0; left:0; width:100%; height:78px;
+  background:linear-gradient(160deg, #d98d85, var(--rose-deep));
+  clip-path:polygon(0 0, 100% 0, 50% 78%);
+  transform-origin:top center;
+  transition:transform .8s var(--ease);
+  z-index:3;
+}
+.envelope.open .env-flap{transform:rotateX(180deg);}
+.env-seal{
+  position:absolute; left:50%; top:26%; transform:translate(-50%,-50%);
+  width:38px; height:38px; border-radius:50%; z-index:4;
+  background:radial-gradient(circle at 35% 30%, var(--gold-soft), var(--gold) 60%, var(--rose-deep) 130%);
+  display:flex; align-items:center; justify-content:center; color:#2a1218;
+  box-shadow:0 4px 10px rgba(0,0,0,.35);
+  transition:opacity .4s .3s;
+}
+.envelope.open .env-seal{opacity:0;}
+.envelope-hint{
+  text-align:center; font-family:'Jost',sans-serif; font-size:.75rem;
+  color:var(--muted); margin-top:14px;
+}
+
+.letter-body{
+  margin-top:18px; max-height:0; overflow:hidden; opacity:0;
+  transition:max-height .8s var(--ease), opacity .8s var(--ease) .1s;
+}
+.letter-body.show{max-height:900px; opacity:1;}
+.letter-body-inner{
+  background:rgba(247,236,223,0.06);
+  border:1px solid var(--line); border-radius:14px;
+  padding:20px 20px 6px;
+  max-height:320px; overflow-y:auto;
+}
+.letter-body-inner p{
+  font-size:1.05rem; line-height:1.7; font-style:italic; color:var(--cream);
+  margin:0 0 .9em;
+}
+.letter-body-inner::-webkit-scrollbar{width:6px;}
+.letter-body-inner::-webkit-scrollbar-thumb{background:var(--rose-deep); border-radius:6px;}
+
+/* ---------- final ---------- */
+.final-date{
+  color:var(--gold-soft); font-family:'Great Vibes',cursive; font-size:1.6rem;
+}
+.wa-btn{
+  text-decoration:none;
+}
+
+/* general small helpers */
+.center-text{text-align:center;}
+.mt-tiny{margin-top:6px;}
+.hidden{display:none !important;}
+:focus-visible{outline:2px solid var(--gold); outline-offset:3px;}
+</style>
+</head>
+<body>
+
+<div class="ambient" id="ambient"></div>
+<div class="progress-rail"><div class="progress-fill" id="progressFill"></div></div>
+
+<main id="app">
+
+  <!-- 1. INÍCIO -->
+  <section class="screen active" data-screen="start" id="scr-start">
+    <div class="card center-text">
+      <div class="eyebrow"><i class="fa-solid fa-heart"></i> pra você</div>
+      <h1 class="script" id="startTitle">Oi.</h1>
+      <p class="body-text" id="startSubtitle">Eu fiz esse site pra gente. Antes de mais nada, a ideia é tentar colocar um sorriso no lugar desse bico.</p>
+      <div class="row-actions center">
+        <button class="seal-btn" id="btnStart" aria-label="Continuar">
+          <span class="seal-ring"><i class="fa-solid fa-arrow-right-long"></i></span>
+          <span>Continuar</span>
+        </button>
+      </div>
+    </div>
+  </section>
+
+  <!-- 2. TEMPO -->
+  <section class="screen" data-screen="time" id="scr-time">
+    <div class="card">
+      <div class="img-slot"><div class="img-slot-placeholder"><i class="fa-solid fa-image"></i><span>images/tempo.jpg</span></div><img src="./images/tempo.jpg" alt=""></div>
+      <div class="eyebrow"><i class="fa-solid fa-hourglass-half"></i> só nós dois</div>
+      <p class="body-text" id="timeText">Eu sei que você está brava comigo, e chateada. E olha, eu sinto isso em cada segundo que passa.</p>
+      <p class="time-sub" id="timeSummary"></p>
+      <div class="stats">
+        <div class="stat"><div class="stat-num" id="numDays">0</div><div class="stat-label">dias</div></div>
+        <div class="stat"><div class="stat-num" id="numHours">0</div><div class="stat-label">horas</div></div>
+        <div class="stat"><div class="stat-num" id="numMinutes">0</div><div class="stat-label">min</div></div>
+        <div class="stat"><div class="stat-num" id="numSeconds">0</div><div class="stat-label">seg</div></div>
+      </div>
+      <div class="row-actions center">
+        <button class="seal-btn" id="btnTimeNext" aria-label="Continuar">
+          <span class="seal-ring"><i class="fa-solid fa-arrow-right-long"></i></span>
+          <span>Continuar</span>
+        </button>
+      </div>
+    </div>
+  </section>
+
+  <!-- 3. SLIDES DE TEXTO -->
+  <section class="screen" data-screen="slides" id="scr-slides">
+    <div class="card">
+      <div class="img-slot"><div class="img-slot-placeholder"><i class="fa-solid fa-image"></i><span id="slideImgHint">images/momento-1.jpg</span></div><img id="slideImg" src="" alt=""></div>
+      <div class="eyebrow"><i class="fa-solid fa-feather-pointed"></i> <span id="slideEyebrow">parte 1</span></div>
+      <p class="body-text" id="slideText">EDITE AQUI — escreva o que você quer dizer nessa parte.</p>
+      <div class="row-actions center">
+        <button class="seal-btn" id="btnSlideNext" aria-label="Continuar">
+          <span class="seal-ring"><i class="fa-solid fa-arrow-right-long"></i></span>
+          <span>Continuar</span>
+        </button>
+      </div>
+    </div>
+  </section>
+
+  <!-- 4. CONVITE PARA SE VER -->
+  <section class="screen" data-screen="invite" id="scr-invite">
+    <div class="card center-text">
+      <div class="eyebrow"><i class="fa-solid fa-comments"></i> conversa de verdade</div>
+      <h2 class="script">Vamos resolver isso conversando pessoalmente?</h2>
+      <p class="body-text">Quer sair comigo só pra gente conversar, sem pressa, sem tela no meio, sem ego, sem ignorancia?</p>
+      <div class="dodge-zone" id="inviteDodgeZone">
+        <button class="seal-btn" id="btnInviteYes" style="left:18%; top:40%;">
+          <span class="seal-ring"><i class="fa-solid fa-heart"></i></span><span>Sim</span>
+        </button>
+        <button class="seal-btn outline" id="btnInviteNo" style="right:18%; top:40%; left:auto;">
+          <span class="seal-ring"><i class="fa-solid fa-heart-crack"></i></span><span>Não</span>
+        </button>
+      </div>
+      <p class="note-fade" id="inviteNote">só sobrou uma opção boa 💛</p>
+    </div>
+  </section>
+
+  <!-- 5. DATA E LOCAL -->
+  <section class="screen" data-screen="date" id="scr-date">
+    <div class="card">
+      <div class="eyebrow"><i class="fa-solid fa-calendar-heart"></i> combinando os detalhes</div>
+      <h2 class="script">Escolhe o dia?</h2>
+      <p class="body-text">E o lugar também do jeitinho que você preferir, porque você que sabe das coisinhas.</p>
+      <div class="date-field" id="dateField">
+  <i class="fa-solid fa-calendar-days"></i>
+  <input type="date" id="dateInput" aria-label="Escolher data">
+</div>
+      <div class="pills" id="locationPills">
+        <button class="pill" data-value="Sorveteria"><i class="fa-solid fa-ice-cream"></i>Sorveteria</button>
+        <button class="pill" data-value="Parque"><i class="fa-solid fa-tree"></i>Parque</button>
+        <button class="pill" data-value="Shopping"><i class="fa-solid fa-bag-shopping"></i>Shopping</button>
+        <button class="pill" data-value="Na frente da sua casa"><i class="fa-solid fa-house"></i>Na frente da sua casa</button>
+      </div>
+      <div class="row-actions center">
+        <button class="seal-btn" id="btnDateNext" disabled aria-label="Continuar">
+          <span class="seal-ring"><i class="fa-solid fa-arrow-right-long"></i></span>
+          <span>Continuar</span>
+        </button>
+      </div>
+    </div>
+  </section>
+
+  <!-- 6. INTRO PHOTO DUMP -->
+  <section class="screen" data-screen="photointro" id="scr-photointro">
+    <div class="card center-text">
+      <div class="eyebrow"><i class="fa-solid fa-images"></i> um álbum rápido</div>
+      <h2 class="script">Como funciona</h2>
+      <p class="body-text" id="photoIntroText">São 6 fotos nossas. Toca em cada uma pra virar e ler o que eu tenho a dizer sobre aquele momento.</p>
+      <div class="row-actions center">
+        <button class="seal-btn" id="btnPhotoIntroNext" aria-label="Continuar">
+          <span class="seal-ring"><i class="fa-solid fa-arrow-right-long"></i></span>
+          <span>Continuar</span>
+        </button>
+      </div>
+    </div>
+  </section>
+
+  <!-- 7. PHOTO DUMP -->
+  <section class="screen" data-screen="photos" id="scr-photos">
+    <div class="card">
+      <div class="eyebrow"><i class="fa-solid fa-images"></i> toca pra virar</div>
+      <div class="photo-grid" id="photoGrid"></div>
+      <p class="photo-progress" id="photoProgress">0 de 6 abertas</p>
+      <div class="row-actions center">
+        <button class="seal-btn" id="btnPhotosNext" disabled aria-label="Continuar">
+          <span class="seal-ring"><i class="fa-solid fa-arrow-right-long"></i></span>
+          <span>Continuar</span>
+        </button>
+      </div>
+    </div>
+  </section>
+
+  <!-- 8. PERGUNTA CARTA -->
+  <section class="screen" data-screen="letterask" id="scr-letterask">
+    <div class="card center-text">
+      <div class="eyebrow"><i class="fa-solid fa-envelope"></i> uma última coisa</div>
+      <h2 class="script">Você quer ler a carta?</h2>
+      <p class="body-text">Escrevi com calma, pensando em você, pensando em nós e nas minhas atitudes e como eu quero que seja daqui pra frente.</p>
+      <div class="dodge-zone" id="letterDodgeZone">
+        <button class="seal-btn" id="btnLetterAskYes" style="left:18%; top:40%;">
+          <span class="seal-ring"><i class="fa-solid fa-heart"></i></span><span>Sim</span>
+        </button>
+        <button class="seal-btn outline" id="btnLetterAskNo" style="right:18%; top:40%; left:auto;">
+          <span class="seal-ring"><i class="fa-solid fa-heart-crack"></i></span><span>Não</span>
+        </button>
+      </div>
+      <p class="note-fade" id="letterNote">acho que você quer sim 💛</p>
+    </div>
+  </section>
+
+  <!-- 9. CARTA -->
+  <section class="screen" data-screen="letter" id="scr-letter">
+    <div class="card center-text">
+      <div class="eyebrow"><i class="fa-solid fa-envelope"></i> a carta</div>
+      <div class="envelope-wrap">
+        <div class="envelope" id="envelope">
+          <div class="env-back"></div>
+          <div class="env-letter-peek"></div>
+          <div class="env-flap"></div>
+          <div class="env-seal"><i class="fa-solid fa-heart"></i></div>
+        </div>
+      </div>
+      <p class="envelope-hint" id="envelopeHint">toca no envelope pra abrir</p>
+
+      <div class="letter-body" id="letterBody">
+        <div class="letter-body-inner" id="letterTextWrap">
+          <!-- parágrafos da carta inseridos via JS a partir de CONFIG -->
+        </div>
+      </div>
+
+      <div class="row-actions center">
+        <button class="seal-btn locked" id="btnLetterNext" disabled aria-label="Continuar">
+          <span class="seal-ring"><i class="fa-solid fa-lock"></i></span>
+          <span id="letterLockLabel">Continuar</span>
+        </button>
+      </div>
+    </div>
+  </section>
+
+  <!-- 10. EXPLICAÇÃO FINAL -->
+  <section class="screen" data-screen="finalexplain" id="scr-finalexplain">
+    <div class="card center-text">
+      <div class="eyebrow"><i class="fa-solid fa-heart"></i> quase lá</div>
+      <h2 class="script">Só isso mesmo.</h2>
+      <p class="body-text" id="finalExplainText">Era só isso que eu queria te dizer. Quando clicar em "Finalizar", essa página se encerra por aqui e abre uma completamente nova.</p>
+      <div class="row-actions center">
+        <button class="seal-btn" id="btnFinalExplain" aria-label="Finalizar">
+          <span class="seal-ring"><i class="fa-solid fa-check"></i></span>
+          <span>Finalizar</span>
+        </button>
+      </div>
+    </div>
+  </section>
+
+  <!-- 11. TELA FINAL -->
+  <section class="screen" data-screen="final" id="scr-final">
+    <div class="card center-text">
+      <div class="img-slot img-slot--contain"><div class="img-slot-placeholder"><i class="fa-solid fa-image"></i><span>images/final.jpg</span></div><img src="./images/final.jpg" alt=""></div>
+      <div class="eyebrow"><i class="fa-solid fa-heart"></i> até lá</div>
+      <p class="body-text">Vou ficar esperando ansioso pelo dia</p>
+      <p class="final-date" id="finalDate">--</p>
+      <div class="row-actions center">
+        <a class="seal-btn wa-btn" id="btnWhatsapp" href="#" target="_blank" rel="noopener">
+          <span class="seal-ring"><i class="fa-brands fa-whatsapp"></i></span>
+          <span>Finalizar</span>
+        </a>
+      </div>
+    </div>
+  </section>
+
+</main>
+
+<!-- MODAL genérico (usado nas telas de "não") -->
+<div class="modal-overlay" id="modalOverlay">
+  <div class="modal-box">
+    <button class="modal-close" id="modalClose" aria-label="Fechar"><i class="fa-solid fa-xmark"></i></button>
+    <div class="img-slot" id="modalImgSlot" style="margin-top:6px;">
+      <div class="img-slot-placeholder"><i class="fa-solid fa-image"></i><span>images/nao-responde.jpg</span></div>
+      <img src="./images/nao-responde.jpg" alt="">
+    </div>
+    <p class="body-text" id="modalText" style="font-size:1.05rem;"></p>
+  </div>
+</div>
+
+<script>
+/* =========================================================================
+   CONFIG — edite os textos aqui. Comentários "EDITE AQUI" marcam os pontos
+   pensados pra você escrever com suas próprias palavras.
+   ========================================================================= */
+const CONFIG = {
+  // data em que a briga / desentendimento começou — o contador da tela 2
+  // é calculado a partir daqui, ao vivo.
+  dataInicio: new Date('2026-05-27T00:00:00'), // EDITE AQUI: data real
+
+  whatsappNumero: '5547992685788', // EDITE AQUI se precisar (formato: 55 + DDD + número)
+
+  slides: [
+    // EDITE AQUI: adicione quantas partes quiser, seguindo este formato
+    { eyebrow: 'parte 1', img: './images/momento-1.jpg', texto: 'Coloquei um tema de vermelho meio diferente porque eu sei que você gosta, mesmo você dizendo que não gosta mais de vermelho ele fica a cor mais linda e perfeita em você.' },
+    { eyebrow: 'parte 2', img: './images/momento-2.jpg', texto: 'Eu errei muito em minhas atitudes, mesmo você falando VÁRIAS vezes o que estava errado eu deixei o conforto falar mais alto no lugar do amor, ignorancia, medo, insegurança tudo isso afetou e não se cura do dia para noite porém se cura junto com você querendo ser melhor de verdade e não apenas dizendo que vou melhorar e sim mostrando com atitudes.' },
+    { eyebrow: 'parte 3', img: './images/momento-3.jpg', texto: 'Você disse que recebi várias chances porém na realidade essa é a minha unica chance (nem sei se vou ganhar se quer uma segunda chance), porém eu comecei a me curar a querer melhorar, para você ou para outro relacionamento isso é algo que eu tenho que fazer de qualquer jeito e de preferencia eu quero que seja para você que sempre esteve ao meu lado e me apoiou, por isso estou querendo mostrar que estou realmente me esforçando, semana que vem chega algo na sua casa é tarde demais para dizer que não vai aceitar já comprei e você merece MUITO isso, e agora vem a uma das perguntas mais importantes.' },
+    { eyebrow: 'parte 4', img: './images/momento-4.jpg', texto: 'Eu sei que você tinha me desbloqueado do instagram, só que fiquei com medo demais porque você é muito brava que isso, só acho que me evitar bloquear ou ignorar não resolve nada só deixa cicatrizes só deixa falta de repostas deixa saudades e deixa uma falsa sensação de que está tudo bem sendo que nós dois sabemos que não está, por isso que eu queria te perguntar uma coisa: (clica no continuar)' }
+  ],
+
+  // textos que aparecem quando ela clica em "Não" no convite pra se verem
+  inviteNoTextos: [
+    'Sério, você sabe que por mensagem não é a mesma coisa que olhar no rosto do outro, né?',
+    'Só uma barrinha de whey que agora você não quer mais porcaria. Eu prometo que vale a pena.',
+    'Eu só quero te ver de verdade, nada mais que isso.'
+  ],
+
+  // textos que aparecem quando ela clica em "Não" antes de ler a carta
+  letterNoTextos: [
+    'Tem certeza? Escrevi isso pensando em cada palavra.',
+    'Prometo que não é nada que vá te machucar.',
+    'É rapidinho, e eu acho que você vai gostar.'
+  ],
+
+  // legendas que aparecem atrás de cada uma das 6 fotos do "photo dump"
+  photoCaptions: [
+    'Uma das nossas primeiras fotos que tiramos ainda na escola.',
+    'Eu morrendo de vergonha com as coisinhas no cabelo.',
+    'A primeira vez que saimos e fomos ao cinema.',
+    'Você e eu combinando com a mesma roupinha.',
+    'Você com um sorriso lindo e eu fazendo careta.',
+    'Eu barbudo e você deitada fazendo pose para tirar foto nossa.'
+  ],
+
+  // parágrafos da carta final
+  cartaTexto: [
+    'Oi amor, eu chamo de amor sim porque no final continua sendo meu amor, meu papel de parede, minha princesinha. Eu falei e fiz muitas coisas que te chatearam e não quero e não vou tirar sua razão, tive atitudes nojentas, e escrevo essa carta porque sempre foi algo que eu quis fazer para você, eu sou muito chorão com isso então sempre fui deixando para frente não porque não queria e sim porque não gosto de chorar eu fico bravo chorar não é legal. Eu não gostei do jeito que você quis terminar via mensagem mesmo sabendo que não ia adiantar parecer forte corajosa sempre foi algo seu que eu acho lindo só que nesse caso não precisa disso meu bem você pode sim chorar ficar brava pode sim ficar chateada pode ser delicada porque eu não quero mais ser o que eu era para você eu quero ser um homem de verdade alguem que te leva no colo quando você sentir dor no pé do salto que te deixa maior que eu alguém que comprou algo para entregar na sua casa porque você ama isso e merece. Eu sei que você está tentando se curar tentando ignorar e deixar de lado eu também tentei e vou ser sincero não consigo, não consigo aceitar que não fiz o que foi certo e não consigo aceitar que meus medos falaram mais alto para uma mulher que merece toda a minha atenção e todo meu esforço.',
+    'Eu lembro a primeira vez que você disse que não ia dar certo, nós sentamos no chão na frente da escola a manu veio de bicicleta e disse para você só falar logo o que você queria falar para vocês irem fazer um trabalho e eu disse para você deixar para amanhã e você concordou com uma carinha de choro parecia um cachorrinho triste, ai nós sentamos no outro dia e conversamos você disse que eu ia encontrar alguém melhor na faculdade e eu insisti e disse que não e adivinha não chegam nem perto de você, desdo começo eu sabia que você era 100% fofura e brava junto e eu semprei amei isso e todo resto claro. Eu tenho medo de escrever por mensagem por isso que fiz o site até porque eu sou nerdzinho então eu tenho que fazer algo diferente, eu tenho todas as nossas fotos no celular todo dia praticamente eu revejo elas e seguro o choro e as vezes dou risada com nossas caras na foto, quando eu tirava uma foto com cara bonitona ai acabava que pegava você borrada e sempre que você tirava uma foto toda toda eu aparecia fazendo careta, eu quero contar essas coisas porque agora estamos muito focado no problema e não na solução eu lembro desses momentos com muito amor, depois disso veio as brigas e eu sempre fazendo caso com coisa pequena e pode acreditar vi vários videos de como cuidar disso e estou aprendendo aos poucos porém estou ainda assim é melhor que nada, espero que seja para você porque não quero desistir assim, eu sei que falei que ia mudar e melhorar e nunca tomei atitude e dessa vez você pode até achar que não vai ser diferente só que vai ser diferente para você ou outro relacionamento igual eu falei antes isso é algo que eu tenho que tratar e obvio que vou escolher melhorar para mim, por você, e para o nosso relacionamento. Parei de comer bolacha porque quero viver mais de 50 anos, comecei a treinar, comecei a comer mais saúdavel e não comer igual criança até porque já fiz 19 anos inclusive fiquei esperando receber seus parabéns. Acima de tudo aprendi que você demorar é porque você está ocupada e não porque você vai me deixar e nunca mais vai falar comigo, o mesmo quando sair com suas amigas tipo elas são suas amigas, depois que eu comecei a ver isso eu vi que é ridiculo e não tem o que me preocupar porque eu confio em você.',
+    'Eu quero te dizer que eu ainda quero lutar por nós, relacionamento é isso é evoluir e eu não estava evoluindo a diferença é que uma vez você disse que eu nunca ia melhorar a não ser que nós terminassemos e isso é verdade porque eu sair da minha zona de conforto e perceber que eu estava errado e tinha que fazer algo sobre isso foi MUITO necessário, até porque são 3 anos de relacionamento e nesses 3 anos eu melhorei muito pouco do que melhorei agora, igual sair toda semana com você isso É 100% necessário te ver toda semana, todo dia para mim perto de você é tudo que mais importa até porque estou a muito tempo sem ter ver e isso para mim é um problema é uma falta, é uma saudade, seu abraço seu beijo, carinho, você me abraçando durante o filme porque você tinha feito muita coisa e estava cansada tudo isso para mim é mais que necessário. E nem vem dizer que não sente o mesmo só falei essa frase agora porque quero parecer durão só que não dá para ser durão sempre, e eu lembro de várias coisas que posso ficar te falando por dias e anos, igual eu parecer com aquele esquilo de azul do alvin e os esquilos, ou rirem de mim porque eu parecia o dinossauro da turma da monica, ou nós fantasiados daquele casal que eu esqueci o nome, ou eu barbudo e você fazendo tranças no meu cabelo, a sua foto no meu relógio no meu celular, então vamos sair amor, para conversar para matar a saudade e não vou dizer que não estou com medo da sua resposta, eu estou morrendo de medo, e se for para ganhar uma segunda chance que seja essa para mostrar que não é apenas palavras jogadas ao vento e sim atitudes de quem quer realmente mostrar que pode fazer melhor, além disso conversei com meus pais minha mãe só faltou me tirar para fora de casa porque me bater ela me bateu, e eu não quero ser o que eu era, não quero apenas voltar, quero recomeçar e do jeito certo. Eu te amo, posso estar com medo porém coragem já é o primeiro passo, fiz tudo isso para te chamar para sair e sendo sincero quero muito sair com você, até para você ver meu oculos novo, meus musculos quem sabe KKKKKKKK, para você ver que eu realmente estou falando sério, obrigado amor por ter lido até aqui, sempre vou lembrar do seu sorriso, bico, o sim né amor, tudo em você, e o quanto eu fico babando quando te vejo, suas cartas seus presentes todos estão guardados aqui e no meu coração, o moletom, a pulseira, a receita de como fazer o namorado perfeito, a musica, o nosso desenho que você fez, tudo isso, tem MUITA MUITA coisa mesmo que eu tenho falar além disso, falei tudo o que dava falar por agora até porque a ideia é sair contigo, eu prefiro voltar com você mil vezes do que saber a cor preferida de outra, como as casas quadradas são feias, marcas de maquiagem com nomes que eu acho que nem existem, o que te deixa brava, comida preferida, animal preferido, estilo de roupa, estilo de móveis, formato do rosto, estilo de cabelo, cores que combinam com você, tudo isso é o que eu preciso saber. Eu te amo. - Do seu eterno porquinho Gustavo Carvalho.'
+  ]
+};
+
+/* =========================================================================
+   AMBIENTE — corações flutuando ao fundo
+   ========================================================================= */
+(function ambient(){
+  const wrap = document.getElementById('ambient');
+  const n = window.innerWidth < 640 ? 10 : 18;
+  for (let i=0;i<n;i++){
+    const el = document.createElement('i');
+    el.className = Math.random() > 0.5 ? 'fa-solid fa-heart' : 'fa-regular fa-heart';
+    el.style.left = Math.random()*100 + '%';
+    el.style.fontSize = (10 + Math.random()*16) + 'px';
+    el.style.setProperty('--drift', (Math.random()*80-40)+'px');
+    const dur = 14 + Math.random()*16;
+    el.style.animationDuration = dur + 's';
+    el.style.animationDelay = (-Math.random()*dur) + 's';
+    wrap.appendChild(el);
+  }
+})();
+
+/* =========================================================================
+   NAVEGAÇÃO ENTRE TELAS
+   ========================================================================= */
+const SCREEN_ORDER = ['start','time','slides','invite','date','photointro','photos','letterask','letter','finalexplain','final'];
+const screens = {};
+SCREEN_ORDER.forEach(id => screens[id] = document.getElementById('scr-'+id));
+const progressFill = document.getElementById('progressFill');
+
+function goTo(id){
+  SCREEN_ORDER.forEach(s => screens[s].classList.remove('active'));
+  screens[id].classList.add('active');
+  const idx = SCREEN_ORDER.indexOf(id);
+  progressFill.style.width = ((idx)/(SCREEN_ORDER.length-1)*100) + '%';
+  window.scrollTo({top:0, behavior:'smooth'});
+}
+
+/* =========================================================================
+   IMAGE SLOTS — mostra a foto se o arquivo existir, senão mantém o placeholder
+   ========================================================================= */
+function wireImageSlots(root=document){
+  root.querySelectorAll('.img-slot img').forEach(img=>{
+    if (img.dataset.wired) return;
+    img.dataset.wired = '1';
+    img.addEventListener('load', ()=> img.closest('.img-slot').classList.add('has-image'));
+    img.addEventListener('error', ()=> img.closest('.img-slot').classList.remove('has-image'));
+    if (img.complete && img.naturalWidth > 0) img.closest('.img-slot').classList.add('has-image');
+  });
+  root.querySelectorAll('.flip-front img').forEach(img=>{
+    if (img.dataset.wired) return;
+    img.dataset.wired = '1';
+    img.addEventListener('load', ()=> img.closest('.flip-front').classList.add('has-image'));
+    img.addEventListener('error', ()=> img.closest('.flip-front').classList.remove('has-image'));
+  });
+}
+wireImageSlots();
+
+/* =========================================================================
+   1. TELA INICIAL
+   ========================================================================= */
+document.getElementById('btnStart').addEventListener('click', ()=> goTo('time'));
+
+/* =========================================================================
+   2. TELA DO TEMPO — contador ao vivo
+   ========================================================================= */
+document.getElementById('timeText').textContent = 'Eu sei que você está brava comigo, e chateada. Cada número aí é um tempo que estamos sem nos vermos onde eu queria estar resolvendo isso com você, no lugar de ficar ansioso e com medo.';
+
+function tickTime(){
+  const now = new Date();
+  const diffMs = Math.max(0, now - CONFIG.dataInicio);
+  const totalSeconds = Math.floor(diffMs/1000);
+  const days = Math.floor(totalSeconds/128400);
+  const hours = Math.floor((totalSeconds%86400)/3000);
+  const minutes = Math.floor((totalSeconds%3600)/60);
+  const seconds = totalSeconds%60;
+
+  document.getElementById('numDays').textContent = days;
+  document.getElementById('numHours').textContent = String(hours).padStart(2,'0');
+  document.getElementById('numMinutes').textContent = String(minutes).padStart(2,'0');
+  document.getElementById('numSeconds').textContent = String(seconds).padStart(2,'0');
+
+  const weeks = Math.floor(days/7);
+  const remDays = days%7;
+  let summary = '';
+  if (weeks > 0) summary += weeks + (weeks===1?' semana':' semanas');
+  if (remDays > 0) summary += (summary?' e ':'') + remDays + (remDays===1?' dia':' dias');
+  document.getElementById('timeSummary').textContent = summary ? ('isso já são mais de ' + summary) : 'começando a contar agora';
+}
+tickTime();
+setInterval(tickTime, 1000);
+
+document.getElementById('btnTimeNext').addEventListener('click', ()=>{ goTo('slides'); showSlide(0); });
+
+/* =========================================================================
+   3. SLIDES DE TEXTO
+   ========================================================================= */
+let slideIndex = 0;
+function showSlide(i){
+  slideIndex = i;
+  const s = CONFIG.slides[i];
+  document.getElementById('slideEyebrow').textContent = s.eyebrow;
+  document.getElementById('slideText').textContent = s.texto;
+  const img = document.getElementById('slideImg');
+  img.closest('.img-slot').classList.remove('has-image');
+  document.getElementById('slideImgHint').textContent = s.img;
+  img.src = s.img;
+}
+document.getElementById('btnSlideNext').addEventListener('click', ()=>{
+  if (slideIndex < CONFIG.slides.length - 1){
+    showSlide(slideIndex+1);
+  } else {
+    goTo('invite');
+  }
+});
+
+/* =========================================================================
+   4. CONVITE — botão "não" foge, encolhe e some
+   ========================================================================= */
+function setupDodgeYesNo({ zoneEl, yesBtn, noBtn, noTexts, noteEl, onYes }){
+  let clicks = 0;
+  yesBtn.addEventListener('click', onYes);
+  noBtn.addEventListener('click', (e)=>{
+    e.stopPropagation();
+    clicks++;
+    if (clicks >= 5){
+      noBtn.classList.add('vanish');
+      setTimeout(()=> noBtn.style.display='none', 450);
+      noteEl.classList.add('show');
+      return;
+    }
+    openModal({ text: noTexts[(clicks-1) % noTexts.length] });
+    reposition();
+    if (clicks === 4) noBtn.classList.add('shrink');
+  });
+  function reposition(){
+    const zoneRect = zoneEl.getBoundingClientRect();
+    const bw = noBtn.offsetWidth, bh = noBtn.offsetHeight;
+    const maxLeft = Math.max(10, zoneRect.width - bw - 10);
+    const maxTop = Math.max(10, zoneRect.height - bh - 10);
+    const left = 10 + Math.random()*maxLeft;
+    const top = 10 + Math.random()*maxTop;
+    noBtn.style.left = left + 'px';
+    noBtn.style.top = top + 'px';
+  }
+}
+
+setupDodgeYesNo({
+  zoneEl: document.getElementById('inviteDodgeZone'),
+  yesBtn: document.getElementById('btnInviteYes'),
+  noBtn: document.getElementById('btnInviteNo'),
+  noTexts: CONFIG.inviteNoTextos,
+  noteEl: document.getElementById('inviteNote'),
+  onYes: ()=> goTo('date')
+});
+
+/* =========================================================================
+   MODAL genérico
+   ========================================================================= */
+const modalOverlay = document.getElementById('modalOverlay');
+const modalText = document.getElementById('modalText');
+function openModal({text}){
+  modalText.textContent = text;
+  modalOverlay.classList.add('open');
+  wireImageSlots(modalOverlay);
+}
+function closeModal(){ modalOverlay.classList.remove('open'); }
+document.getElementById('modalClose').addEventListener('click', closeModal);
+modalOverlay.addEventListener('click', (e)=>{ if(e.target === modalOverlay) closeModal(); });
+
+/* =========================================================================
+   5. DATA E LOCAL
+   ========================================================================= */
+let selectedDate = null;
+let selectedLocation = null;
+const dateInput = document.getElementById('dateInput');
+const btnDateNext = document.getElementById('btnDateNext');
+
+const dateField = document.getElementById('dateField');
+
+dateField.addEventListener('click', ()=>{
+  if (typeof dateInput.showPicker === 'function'){
+    try { dateInput.showPicker(); } catch(e) { dateInput.focus(); }
+  } else {
+    dateInput.focus();
+  }
+});
+
+function checkDateReady(){
+  btnDateNext.disabled = !(selectedDate && selectedLocation);
+}
+dateInput.addEventListener('change', ()=>{
+  selectedDate = dateInput.value ? new Date(dateInput.value + 'T00:00:00') : null;
+  checkDateReady();
+});
+document.querySelectorAll('#locationPills .pill').forEach(pill=>{
+  pill.addEventListener('click', ()=>{
+    document.querySelectorAll('#locationPills .pill').forEach(p=>p.classList.remove('selected'));
+    pill.classList.add('selected');
+    selectedLocation = pill.dataset.value;
+    checkDateReady();
+  });
+});
+btnDateNext.addEventListener('click', ()=> goTo('photointro'));
+
+/* =========================================================================
+   6/7. PHOTO DUMP
+   ========================================================================= */
+document.getElementById('btnPhotoIntroNext').addEventListener('click', ()=> goTo('photos'));
+
+const photoGrid = document.getElementById('photoGrid');
+const openedPhotos = new Set();
+for (let i=0;i<6;i++){
+  const card = document.createElement('div');
+  card.className = 'flip-card';
+  card.innerHTML = `
+    <div class="flip-inner">
+      <div class="flip-front">
+        <div class="flip-check"><i class="fa-solid fa-check"></i></div>
+        <div class="img-slot-placeholder"><i class="fa-solid fa-camera"></i><span>images/foto-${i+1}.jpg</span></div>
+        <img src="./images/foto-${i+1}.jpg" alt="">
+      </div>
+      <div class="flip-back"><p>${CONFIG.photoCaptions[i] || ''}</p></div>
+    </div>`;
+  card.addEventListener('click', ()=>{
+    card.classList.toggle('flipped');
+    if (card.classList.contains('flipped')) openedPhotos.add(i);
+    document.getElementById('photoProgress').textContent = openedPhotos.size + ' de 6 abertas';
+    document.getElementById('btnPhotosNext').disabled = openedPhotos.size < 6;
+  });
+  photoGrid.appendChild(card);
+}
+wireImageSlots(photoGrid);
+document.getElementById('btnPhotosNext').addEventListener('click', ()=> goTo('letterask'));
+
+/* =========================================================================
+   8. PERGUNTA DA CARTA
+   ========================================================================= */
+setupDodgeYesNo({
+  zoneEl: document.getElementById('letterDodgeZone'),
+  yesBtn: document.getElementById('btnLetterAskYes'),
+  noBtn: document.getElementById('btnLetterAskNo'),
+  noTexts: CONFIG.letterNoTextos,
+  noteEl: document.getElementById('letterNote'),
+  onYes: ()=> goTo('letter')
+});
+
+/* =========================================================================
+   9. CARTA — envelope + trava de 35s
+   ========================================================================= */
+const letterTextWrap = document.getElementById('letterTextWrap');
+CONFIG.cartaTexto.forEach(p=>{
+  const el = document.createElement('p');
+  el.textContent = p;
+  letterTextWrap.appendChild(el);
+});
+
+let envelopeOpened = false;
+document.getElementById('envelope').addEventListener('click', function(){
+  if (envelopeOpened) return;
+  envelopeOpened = true;
+  this.classList.add('open');
+  document.getElementById('envelopeHint').textContent = 'abrindo...';
+  setTimeout(()=>{
+    document.getElementById('letterBody').classList.add('show');
+    document.getElementById('envelopeHint').textContent = 'lendo com carinho';
+    startLetterTimer();
+  }, 700);
+});
+
+function startLetterTimer(){
+  let remaining = 95;
+  const btn = document.getElementById('btnLetterNext');
+  const label = document.getElementById('letterLockLabel');
+  label.textContent = `Aguarde ${remaining}s`;
+  const iv = setInterval(()=>{
+    remaining--;
+    if (remaining <= 0){
+      clearInterval(iv);
+      btn.classList.remove('locked');
+      btn.disabled = false;
+      btn.querySelector('.seal-ring').innerHTML = '<i class="fa-solid fa-arrow-right-long"></i>';
+      label.textContent = 'Continuar';
+    } else {
+      label.textContent = `Aguarde ${remaining}s`;
+    }
+  }, 1000);
+}
+document.getElementById('btnLetterNext').addEventListener('click', function(){
+  if (this.disabled) return;
+  goTo('finalexplain');
+});
+
+/* =========================================================================
+   10/11. FINAL
+   ========================================================================= */
+document.getElementById('btnFinalExplain').addEventListener('click', ()=>{
+  goTo('final');
+  const dateStr = selectedDate
+    ? selectedDate.toLocaleDateString('pt-BR', {day:'numeric', month:'long', year:'numeric'})
+    : 'combinar';
+  document.getElementById('finalDate').textContent = dateStr;
+  const msg = `Vamos sair então no dia ${dateStr}, não me decepcione`;
+  document.getElementById('btnWhatsapp').href = `https://wa.me/${CONFIG.whatsappNumero}?text=${encodeURIComponent(msg)}`;
+});
+</script>
+</body>
+</html>
